@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Pool — World Cup 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pitch:#0A1F44; --pitch-dark:#06142E; --pitch-line: rgba(255,255,255,0.16);
+    --chalk:#FFFFFF; --chalk-dim:#E7ECF6; --gold:#FFC72C; --gold-deep:#C99A12;
+    --amber:#D81E3D; --ink:#0F1F3D; --ink-soft:#3E4F76; --silver:#C7CDC9;
+    --bronze:#C07A3C; --bad:#D81E3D; --good:#2D8A4E; --blue:#2455B0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{background:var(--pitch);}
+  body{
+    font-family:'Inter', sans-serif;
+    background:
+      radial-gradient(ellipse 90% 50% at 50% -10%, rgba(255,255,255,0.05), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 64px),
+      var(--pitch);
+    color:var(--chalk); min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px 90px;}
+
+  .hero{ padding:56px 0 36px; text-align:center; position:relative; }
+  .kicker{ font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:700; letter-spacing:.32em; text-transform:uppercase; color:var(--amber); margin-bottom:14px; }
+  h1.title{ font-family:'Anton', sans-serif; font-size:clamp(40px, 7vw, 78px); line-height:0.94; letter-spacing:0.01em; color:var(--chalk); text-transform:uppercase; margin-bottom:6px; }
+  h1.title em{ color:var(--gold); font-style:normal; }
+  .subtitle{ font-size:15px; color:var(--chalk-dim); opacity:.8; max-width:520px; margin:10px auto 0; line-height:1.6; }
+  .pot-row{ display:flex; gap:14px; justify-content:center; align-items:center; margin-top:30px; flex-wrap:wrap; }
+  .pot-chip{ background:rgba(247,244,236,0.05); border:1px solid var(--pitch-line); border-radius:100px; padding:10px 20px; font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:600; letter-spacing:.04em; color:var(--chalk-dim); display:flex; align-items:center; gap:8px; }
+  .pot-chip b{ color:var(--gold); font-weight:800; }
+  .pot-chip .dot{ width:7px; height:7px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px var(--amber); }
+
+  .status-bar{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    margin-top:22px; font-family:'JetBrains Mono',monospace; font-size:11.5px;
+    color:var(--chalk-dim); opacity:.7;
+  }
+  .status-dot{ width:8px; height:8px; border-radius:50%; }
+  .status-dot.live{ background:#3FCB6E; box-shadow:0 0 8px #3FCB6E; animation:pulse 2s infinite; }
+  .status-dot.down{ background:var(--bad); }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.4;} }
+
+  .section-label{ display:flex; align-items:center; gap:14px; margin:64px 0 22px; }
+  .section-label .num{ font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:700; color:var(--pitch-dark); background:var(--gold); border-radius:5px; padding:4px 9px; }
+  .section-label h2{ font-family:'Anton', sans-serif; font-size:22px; letter-spacing:.02em; text-transform:uppercase; color:var(--chalk); }
+  .section-label .line{ flex:1; height:1px; background:var(--pitch-line); }
+  .section-sub{ font-size:13px; color:var(--chalk-dim); opacity:.75; margin:-12px 0 24px; max-width:600px; line-height:1.6; }
+
+  .board{ background:var(--pitch-dark); border:1px solid var(--pitch-line); border-radius:18px; padding:8px; overflow:hidden; }
+  .board-row{ display:grid; grid-template-columns: 56px 1fr 130px 230px; align-items:center; gap:18px; padding:16px 18px; border-radius:12px; transition:background .2s; }
+  .board-row + .board-row{ margin-top:4px; }
+  .board-row.lead{ background:linear-gradient(90deg, rgba(224,174,46,0.16), rgba(224,174,46,0.03)); }
+  .rank-badge{ font-family:'Anton', sans-serif; font-size:26px; width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(247,244,236,0.06); color:var(--chalk-dim); }
+  .rank-badge.r1{ background:var(--gold); color:var(--pitch-dark); box-shadow:0 0 22px rgba(224,174,46,.45); }
+  .rank-badge.r2{ background:var(--silver); color:var(--pitch-dark); }
+  .rank-badge.r3{ background:var(--bronze); color:var(--pitch-dark); }
+  .board-name{ display:flex; flex-direction:column; gap:3px; }
+  .board-name .nm{ font-size:18px; font-weight:800; letter-spacing:.01em; }
+  .board-name .tag{ font-size:11px; color:var(--chalk-dim); opacity:.6; font-family:'JetBrains Mono',monospace; }
+  .board-progress{ height:7px; border-radius:6px; background:rgba(247,244,236,0.08); overflow:hidden; }
+  .board-progress > div{ height:100%; background:var(--amber); border-radius:6px; transition:width 1s cubic-bezier(.22,1,.36,1); }
+  .lead .board-progress > div{ background:var(--gold); }
+
+  .flap{ display:flex; gap:3px; justify-content:flex-end; }
+  .flap .d{ font-family:'JetBrains Mono', monospace; font-weight:800; font-size:22px; color:var(--pitch-dark); background: linear-gradient(180deg, #fff 0%, var(--chalk) 52%, var(--chalk-dim) 52%, #fff 100%); width:30px; height:38px; border-radius:4px; display:flex; align-items:center; justify-content:center; position:relative; box-shadow: 0 2px 0 rgba(0,0,0,.25), inset 0 0 0 1px rgba(0,0,0,.08); }
+  .flap .d::after{ content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(0,0,0,.22); }
+  .flap .pts{ font-size:11px; color:var(--chalk-dim); opacity:.55; align-self:center; margin-left:4px; font-family:'JetBrains Mono',monospace; }
+
+  .cards{ display:grid; grid-template-columns:repeat(2, 1fr); gap:18px; }
+  @media (max-width:760px){ .cards{ grid-template-columns:1fr; } .board-row{ grid-template-columns: 44px 1fr 100px; } .board-row .flap{ display:none; } }
+
+  .card{ background:var(--chalk); color:var(--ink); border-radius:16px; overflow:hidden; box-shadow:0 14px 34px rgba(0,0,0,.28); }
+  .card-hd{ background:var(--pitch-dark); color:var(--chalk); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; }
+  .card-hd .nm{ font-family:'Anton',sans-serif; font-size:19px; letter-spacing:.02em; text-transform:uppercase; }
+  .card-hd .sc{ font-family:'JetBrains Mono',monospace; font-weight:800; font-size:15px; color:var(--gold); }
+  .card-body{ padding:6px 0; }
+  .pick-row{ display:grid; grid-template-columns:128px 1fr 56px; gap:10px; align-items:start; padding:11px 20px; border-bottom:1px solid rgba(17,32,26,0.07); font-size:13.5px; }
+  .pick-row:last-child{ border-bottom:none; }
+  .pick-row .lbl{ font-weight:700; color:var(--ink-soft); font-size:11.5px; text-transform:uppercase; letter-spacing:.03em; padding-top:1px; }
+  .pick-row .val{ line-height:1.45; }
+  .pick-row .badge{ font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; padding:3px 7px; border-radius:5px; text-align:center; align-self:start; white-space:nowrap; }
+  .badge.pending{ background:rgba(17,32,26,0.08); color:var(--ink-soft); }
+  .badge.hit{ background:rgba(60,142,94,0.15); color:var(--good); }
+  .badge.miss{ background:rgba(192,82,74,0.13); color:var(--bad); }
+
+  .rules{ background:rgba(247,244,236,0.04); border:1px solid var(--pitch-line); border-radius:16px; padding:6px; }
+  .rule-row{ display:grid; grid-template-columns:1fr 90px; padding:13px 20px; border-bottom:1px solid var(--pitch-line); font-size:13.5px; align-items:center; }
+  .rule-row:last-child{ border-bottom:none; }
+  .rule-row .pts{ font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--gold); text-align:right; font-size:13px; }
+  .rule-row .note{ display:block; font-size:11.5px; color:var(--chalk-dim); opacity:.6; margin-top:2px; }
+
+  .pulse-grid{ display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; }
+  @media (max-width:760px){ .pulse-grid{ grid-template-columns:repeat(2,1fr); } }
+  .pulse-card{ background:rgba(247,244,236,0.05); border:1px solid var(--pitch-line); border-radius:12px; padding:14px 14px 12px; }
+  .pulse-card .team{ font-weight:800; font-size:14px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:baseline; }
+  .pulse-card .grp{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--blue); opacity:.95; font-weight:700; }
+  .pulse-card .rec{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--chalk-dim); opacity:.8; }
+  .pulse-card .standing{ font-size:11px; margin-top:6px; color:var(--chalk-dim); opacity:.55; }
+
+  .stat-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:24px; }
+  @media (max-width:760px){ .stat-row{ grid-template-columns:1fr; } }
+  .stat-card{ background:rgba(247,244,236,0.05); border:1px solid var(--pitch-line); border-radius:14px; padding:18px 20px; }
+  .stat-card .lbl{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--blue); opacity:1; margin-bottom:8px; font-weight:700; }
+  .stat-card .val{ font-family:'Anton',sans-serif; font-size:30px; color:var(--chalk); }
+  .stat-card .sub{ font-size:11px; color:var(--chalk-dim); opacity:.55; margin-top:4px; font-family:'JetBrains Mono',monospace; }
+
+  footer{ margin-top:60px; padding-top:26px; border-top:1px solid var(--pitch-line); text-align:center; font-size:12px; color:var(--chalk-dim); opacity:.55; font-family:'JetBrains Mono',monospace; line-height:1.8; }
+  footer b{ color:var(--gold); opacity:1; }
+
+  /* ═══ WORLD CUP VISUAL FLOURISHES ═══ */
+  body{
+    background:
+      radial-gradient(2px 2px at 8% 12%, rgba(255,255,255,.5), transparent),
+      radial-gradient(2px 2px at 22% 38%, rgba(255,255,255,.35), transparent),
+      radial-gradient(1.5px 1.5px at 38% 8%, rgba(255,255,255,.4), transparent),
+      radial-gradient(2px 2px at 55% 26%, rgba(255,255,255,.3), transparent),
+      radial-gradient(1.5px 1.5px at 72% 14%, rgba(255,255,255,.45), transparent),
+      radial-gradient(2px 2px at 88% 32%, rgba(255,255,255,.3), transparent),
+      radial-gradient(1.5px 1.5px at 14% 60%, rgba(255,255,255,.3), transparent),
+      radial-gradient(2px 2px at 92% 70%, rgba(255,255,255,.35), transparent),
+      radial-gradient(ellipse 90% 50% at 50% -10%, rgba(255,255,255,0.06), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 64px),
+      var(--pitch);
+  }
+
+  .bunting{ display:flex; justify-content:center; gap:3px; margin:0 0 -1px; overflow:hidden; }
+  .bunting span{
+    width:0; height:0; border-left:13px solid transparent; border-right:13px solid transparent;
+    border-top:20px solid var(--flag-c, var(--chalk)); flex-shrink:0; opacity:.85;
+  }
+  .bunting span:nth-child(3n+1){ --flag-c:#D81E3D; }
+  .bunting span:nth-child(3n+2){ --flag-c:#FFFFFF; }
+  .bunting span:nth-child(3n+3){ --flag-c:#2455B0; }
+
+  .ball-watermark{
+    position:absolute; left:50%; top:6px; transform:translateX(-50%);
+    font-size:160px; line-height:1; opacity:.05; z-index:0; pointer-events:none;
+    filter:grayscale(1) brightness(2);
+  }
+
+  .flag{ display:inline-block; margin-right:5px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.15)); }
+
+  .pitch-divider{
+    height:26px; margin:0 0 1px; border-radius:4px;
+    background:repeating-linear-gradient(90deg, #1F7A3D 0 28px, #226D38 28px 56px);
+    border:1px solid rgba(255,255,255,.25); position:relative; overflow:hidden;
+  }
+  .pitch-divider::before{
+    content:""; position:absolute; left:50%; top:50%; width:16px; height:16px;
+    border:2px solid rgba(255,255,255,.65); border-radius:50%; transform:translate(-50%,-50%);
+  }
+  .pitch-divider::after{
+    content:""; position:absolute; left:50%; top:0; bottom:0; width:0;
+    border-left:1.5px solid rgba(255,255,255,.4); transform:translateX(-50%);
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="bunting">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="hero">
+    <div class="ball-watermark">⚽</div>
+    <div class="kicker">⚽ Private Pool · World Cup 2026</div>
+    <h1 class="title">The <em>$400</em><br>Pool</h1>
+    <p class="subtitle">Four players. One pot. Winner takes all. Scored automatically against the real tournament as it unfolds.</p>
+    <div class="pot-row">
+      <div class="pot-chip"><span class="dot"></span> 4 players, $100 stake each</div>
+      <div class="pot-chip">🏆 <b>Winner takes the full $400</b></div>
+    </div>
+    <div class="status-bar" id="status-bar"><span class="status-dot live"></span><span id="status-text">Loading live tournament data…</span></div>
+  </div>
+
+  <div class="section-label"><span class="num">01</span><h2>Live Leaderboard</h2><span class="line"></span></div>
+  <div class="section-sub">Ranked by total points across all ten categories. Pulled and scored automatically from the real World Cup results every time this page loads.</div>
+  <div class="board" id="board"></div>
+
+  <div class="section-label"><span class="num">02</span><h2>The Predictions</h2><span class="line"></span></div>
+  <div class="section-sub">Every pick, locked in before the tournament. Green means confirmed correct, red means confirmed wrong, grey means still to be decided.</div>
+  <div class="cards" id="cards"></div>
+
+  <div class="section-label"><span class="num">03</span><h2>Scoring Rules</h2><span class="line"></span></div>
+  <div class="rules" id="rules"></div>
+
+  <div class="section-label"><span class="num">04</span><h2>Tournament Pulse</h2><span class="line"></span></div>
+  <div class="section-sub" id="pulse-sub">Live, computed from real results — goals so far, current top scorer, and how the teams everyone bet on are actually doing.</div>
+  <div class="pitch-divider"></div>
+  <div class="stat-row" id="stat-row"></div>
+  <div class="pulse-grid" id="pulse"></div>
+
+  <div class="bunting" style="margin-top:50px">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <footer id="footer-note"></footer>
+
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   THE PREDICTIONS — locked in, do not edit
+   ════════════════════════════════════════════════════════════════ */
+const PLAYERS = [
+  { name:"Nicole",
+    semifinalists:["Spain","France","England","Portugal"], finalists:["Spain","England"], winner:"Spain", finalScore:null,
+    usaStage:"Round of 16", scotlandStage:"Round of 32", englandStage:"Semifinals",
+    goldenBoot:"Yamal", highestScoringGame:7, totalGoals:372 },
+  { name:"Bryan",
+    semifinalists:["Brazil","Spain","Argentina","France"], finalists:["Argentina","Spain"], winner:"Spain", finalScore:null,
+    usaStage:"Round of 32", scotlandStage:"Group Stage", englandStage:"Quarterfinals",
+    goldenBoot:"Mbappe", highestScoringGame:8, totalGoals:262 },
+  { name:"Patti",
+    semifinalists:["France","Argentina","Germany","Belgium"], finalists:["Spain","France"], winner:"Spain", finalScore:null,
+    usaStage:"Round of 16", scotlandStage:"Round of 32", englandStage:"Quarterfinals",
+    goldenBoot:"Mbappe", highestScoringGame:11, totalGoals:212 },
+  { name:"Milledge",
+    semifinalists:["England","France","Spain","Argentina"], finalists:["Argentina","France"], winner:"France", finalScore:null,
+    usaStage:"Round of 32", scotlandStage:"Round of 32", englandStage:"Semifinals",
+    goldenBoot:"Mbappe", highestScoringGame:9, totalGoals:253 }
+];
+
+/* If you ever need to hand-correct something the live feed gets wrong,
+   fill it in here — anything set here overrides the auto-computed value. */
+const ACTUAL_MANUAL = {
+  semifinalists:null, finalists:null, winner:null, finalScore:null,
+  usaStage:null, scotlandStage:null, englandStage:null,
+  goldenBoot:null, highestScoringGame:null, totalGoals:null
+};
+
+const RULES = [
+  ["Semi finalists", "4 teams predicted · 10 pts per correct team", 10, "×4"],
+  ["Finalists", "2 teams predicted · 20 pts per correct team", 20, "×2"],
+  ["Tournament winner", "Correct champion", 40, ""],
+  ["Final score", "Predicted on Final day · scoreline, either order", 20, ""],
+  ["USA finishing stage", "Correct elimination round", 20, ""],
+  ["Scotland finishing stage", "Correct elimination round", 20, ""],
+  ["England finishing stage", "Correct elimination round", 20, ""],
+  ["Golden Boot winner", "Correct top scorer", 40, ""],
+  ["Highest scoring game", "Exact goal tally in the highest scoring match", 20, ""],
+  ["Total tournament goals", "Nearest guess wins — winner takes all 20", 20, "1 winner"]
+];
+
+/* ════════════════════════════════════════════════════════════════
+   LIVE DATA — free, public domain, no API key
+   Source: openfootball/worldcup.json (community maintained, ~daily)
+   ════════════════════════════════════════════════════════════════ */
+const DATA_URLS = [
+  "https://raw.githubusercontent.com/openfootball/worldcup.json/master/2026/worldcup.json",
+  "https://cdn.jsdelivr.net/gh/openfootball/worldcup.json@master/2026/worldcup.json"
+];
+
+const ROUND_RANK = { "Round of 32":1, "Round of 16":2, "Quarter-final":3, "Semi-final":4, "Final":5 };
+const STAGE_LABEL = { 0:"Group Stage", 1:"Round of 32", 2:"Round of 16", 3:"Quarterfinals", 4:"Semifinals", 5:"Final" };
+
+function roundRankOf(r){ if(!r) return -1; if(r.indexOf("Matchday")===0) return 0; return ROUND_RANK.hasOwnProperty(r) ? ROUND_RANK[r] : -1; }
+function isPlaceholderTeam(name){ return /^[123][A-L](\/[A-L])*$/.test(name) || /^[WL]\d+$/.test(name); }
+function matchGoals(m){ if(!m.score || !m.score.ft) return null; return m.score.ft[0]+m.score.ft[1]; }
+function matchWinner(m){
+  if(!m.score || !m.score.ft) return null;
+  const [a,b] = m.score.ft;
+  if(a>b) return m.team1; if(b>a) return m.team2;
+  if(m.score.et){ const [c,d]=m.score.et; if(c>d) return m.team1; if(d>c) return m.team2; }
+  if(m.score.pens){ const [e,f]=m.score.pens; if(e>f) return m.team1; if(f>e) return m.team2; }
+  return null;
+}
+function groupLetterOf(team, matches){
+  const m = matches.find(x=>x.group && (x.team1===team||x.team2===team));
+  return m ? m.group.replace("Group ","").trim() : null;
+}
+function isGroupComplete(letter, matches){
+  const gm = matches.filter(x=>x.group==="Group "+letter);
+  return gm.length>0 && gm.every(x=>x.score && x.score.ft);
+}
+function teamStage(team, matches){
+  const involved = matches.filter(m=>m.team1===team||m.team2===team);
+  if(involved.length===0) return null;
+  involved.sort((a,b)=>roundRankOf(a.round)-roundRankOf(b.round));
+  const last = involved[involved.length-1];
+  const rank = roundRankOf(last.round);
+  if(rank===0){
+    const grp = groupLetterOf(team, matches);
+    if(!grp || !isGroupComplete(grp, matches)) return null;
+    const inR32 = matches.some(m=>m.round==="Round of 32" && (m.team1===team||m.team2===team));
+    return inR32 ? null : "Group Stage";
+  }
+  if(!last.score || !last.score.ft) return null;
+  const winner = matchWinner(last);
+  if(winner===null) return null;
+  if(last.round==="Final") return winner===team ? "Champion" : "Final";
+  return winner===team ? null : STAGE_LABEL[rank];
+}
+
+async function fetchTournament(){
+  for(const url of DATA_URLS){
+    try{
+      const res = await fetch(url, {cache:"no-store"});
+      if(!res.ok) continue;
+      const json = await res.json();
+      if(json && Array.isArray(json.matches)) return json.matches;
+    }catch(e){ /* try next source */ }
+  }
+  return null;
+}
+
+function computeLive(matches){
+  const played = matches.filter(m=>m.score && m.score.ft);
+  const tournamentComplete = matches.some(m=>m.round==="Final" && m.score && m.score.ft);
+
+  // goals so far / highest scoring game so far
+  let totalGoalsSoFar = 0, highestSoFar = 0, highestSoFarFixture = null;
+  played.forEach(m=>{
+    const g = matchGoals(m);
+    totalGoalsSoFar += g;
+    if(g>highestSoFar){ highestSoFar=g; highestSoFarFixture = `${m.team1} ${m.score.ft[0]}–${m.score.ft[1]} ${m.team2}`; }
+  });
+
+  // top scorer so far
+  const scorers = {};
+  played.forEach(m=>{
+    (m.goals1||[]).concat(m.goals2||[]).forEach(g=>{
+      if(g.owngoal) return;
+      scorers[g.name] = (scorers[g.name]||0)+1;
+    });
+  });
+  let topScorer=null, topScorerGoals=0;
+  Object.entries(scorers).forEach(([name,n])=>{ if(n>topScorerGoals){ topScorer=name; topScorerGoals=n; } });
+
+  // semifinalists / finalists / winner
+  const semiMatches = matches.filter(m=>m.round==="Semi-final");
+  const semifinalists = [...new Set(semiMatches.flatMap(m=>[m.team1,m.team2]).filter(t=>!isPlaceholderTeam(t)))];
+  const finalMatch = matches.find(m=>m.round==="Final");
+  const finalists = finalMatch ? [finalMatch.team1, finalMatch.team2].filter(t=>!isPlaceholderTeam(t)) : [];
+  const winner = (finalMatch && finalMatch.score && finalMatch.score.ft) ? matchWinner(finalMatch) : null;
+  const finalScore = (finalMatch && finalMatch.score && finalMatch.score.ft) ? `${finalMatch.score.ft[0]}-${finalMatch.score.ft[1]}` : null;
+
+  // team stage tracking
+  const usaStage = teamStage("USA", matches);
+  const scotlandStage = teamStage("Scotland", matches);
+  const englandStage = teamStage("England", matches);
+
+  // live group snapshot for the predicted teams everyone cares about
+  const PULSE_TEAMS = ["Spain","France","England","Portugal","Brazil","Argentina","Germany","Belgium","USA","Scotland"];
+  const pulse = PULSE_TEAMS.map(team=>{
+    const grp = groupLetterOf(team, matches);
+    if(!grp) return {team, group:"?", rec:"–", pos:"–", pts:0};
+    const gms = matches.filter(m=>m.group==="Group "+grp && m.score && m.score.ft);
+    let w=0,d=0,l=0,gf=0,ga=0;
+    const table = {};
+    matches.filter(m=>m.group==="Group "+grp).forEach(m=>{
+      [m.team1,m.team2].forEach(t=>{ if(!table[t]) table[t]={team:t,pts:0,gf:0,ga:0,gd:0,w:0,d:0,l:0}; });
+      if(m.score && m.score.ft){
+        const [a,b]=m.score.ft;
+        table[m.team1].gf+=a; table[m.team1].ga+=b;
+        table[m.team2].gf+=b; table[m.team2].ga+=a;
+        if(a>b){ table[m.team1].pts+=3; table[m.team1].w++; table[m.team2].l++; }
+        else if(b>a){ table[m.team2].pts+=3; table[m.team2].w++; table[m.team1].l++; }
+        else { table[m.team1].pts+=1; table[m.team2].pts+=1; table[m.team1].d++; table[m.team2].d++; }
+      }
+    });
+    Object.values(table).forEach(r=>r.gd=r.gf-r.ga);
+    const ordered = Object.values(table).sort((a,b)=> b.pts-a.pts || b.gd-a.gd || b.gf-a.gf);
+    const idx = ordered.findIndex(r=>r.team===team);
+    const row = ordered[idx];
+    const posLabel = idx===0?"1st in group":idx===1?"2nd in group":idx===2?"3rd in group":"4th in group";
+    return { team, group:grp, rec:`${row.w}W–${row.l}L–${row.d}D`, pos:posLabel, pts:row.pts };
+  });
+
+  return {
+    tournamentComplete, totalGoalsSoFar, highestSoFar, highestSoFarFixture,
+    topScorer, topScorerGoals,
+    semifinalists, finalists, winner, finalScore,
+    usaStage, scotlandStage, englandStage, pulse
+  };
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SCORING ENGINE
+   ════════════════════════════════════════════════════════════════ */
+function norm(s){ return (s||"").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function nameMatches(predicted, actual){
+  if(actual===null||actual===undefined||predicted===null||predicted===undefined) return null;
+  const np=norm(predicted), na=norm(actual);
+  if(np===na) return 1;
+  if(na.split(/\s+/).includes(np)) return 1; // surname-only prediction (e.g. "Mbappe") vs full name in data ("Kylian Mbappe")
+  return 0;
+}
+function teamHits(predicted, actualList){ if(!actualList || actualList.length===0) return null; const a=actualList.map(norm); return predicted.filter(p=>a.includes(norm(p))).length; }
+function stageScore(p,a){ if(a===null||a===undefined) return null; return norm(p)===norm(a)?1:0; }
+function exactScore(p,a){ if(a===null||a===undefined) return null; return norm(p)===norm(a)?1:0; }
+function scoreMatches(predicted, actual){ // order-independent scoreline match, e.g. "2-1" vs "1-2"
+  if(actual===null||actual===undefined||predicted===null||predicted===undefined) return null;
+  const parse = s=> (s||"").split(/[-–]/).map(n=>parseInt(n.trim(),10)).filter(n=>!isNaN(n)).sort((a,b)=>a-b);
+  const p=parse(predicted), a=parse(actual);
+  if(p.length!==2||a.length!==2) return null;
+  return (p[0]===a[0] && p[1]===a[1]) ? 1 : 0;
+}
+function computeGoalsNearestWinner(ACTUAL){
+  if(ACTUAL.totalGoals===null) return null;
+  let best=Infinity;
+  PLAYERS.forEach(p=>{ const d=Math.abs(p.totalGoals-ACTUAL.totalGoals); if(d<best) best=d; });
+  return PLAYERS.map(p=>Math.abs(p.totalGoals-ACTUAL.totalGoals)===best);
+}
+function scorePlayer(p, ACTUAL, goalsWinnerMask, idx){
+  const breakdown = []; let total=0, pending=0;
+  const semiHits = teamHits(p.semifinalists, ACTUAL.semifinalists);
+  if(semiHits===null){ breakdown.push({label:"Semi finalists",state:"pending",text:withFlags(p.semifinalists.join(", "))}); pending++; }
+  else { const pts=semiHits*10; total+=pts; breakdown.push({label:"Semi finalists",state:pts>0?"hit":"miss",text:`${withFlags(p.semifinalists.join(", "))} — ${semiHits}/4 correct (${pts} pts)`}); }
+
+  const finHits = teamHits(p.finalists, ACTUAL.finalists);
+  if(finHits===null){ breakdown.push({label:"Finalists",state:"pending",text:withFlags(p.finalists.join(", "))}); pending++; }
+  else { const pts=finHits*20; total+=pts; breakdown.push({label:"Finalists",state:pts>0?"hit":"miss",text:`${withFlags(p.finalists.join(", "))} — ${finHits}/2 correct (${pts} pts)`}); }
+
+  const winS = exactScore(p.winner, ACTUAL.winner);
+  if(winS===null){ breakdown.push({label:"Winner",state:"pending",text:flagFor(p.winner)+p.winner}); pending++; }
+  else { total+=winS*40; breakdown.push({label:"Winner",state:winS?"hit":"miss",text:flagFor(p.winner)+p.winner}); }
+
+  if(p.finalScore===null){ breakdown.push({label:"Final score",state:"pending",text:"To be added on Final day"}); pending++; }
+  else { const fsS=scoreMatches(p.finalScore, ACTUAL.finalScore); if(fsS===null){ breakdown.push({label:"Final score",state:"pending",text:p.finalScore}); pending++; } else { total+=fsS*20; breakdown.push({label:"Final score",state:fsS?"hit":"miss",text:p.finalScore}); } }
+
+  const usaS = stageScore(p.usaStage, ACTUAL.usaStage);
+  if(usaS===null){ breakdown.push({label:"🇺🇸 USA finish",state:"pending",text:p.usaStage}); pending++; }
+  else { total+=usaS*20; breakdown.push({label:"🇺🇸 USA finish",state:usaS?"hit":"miss",text:p.usaStage}); }
+
+  const scoS = stageScore(p.scotlandStage, ACTUAL.scotlandStage);
+  if(scoS===null){ breakdown.push({label:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland finish",state:"pending",text:p.scotlandStage}); pending++; }
+  else { total+=scoS*20; breakdown.push({label:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland finish",state:scoS?"hit":"miss",text:p.scotlandStage}); }
+
+  const engS = stageScore(p.englandStage, ACTUAL.englandStage);
+  if(engS===null){ breakdown.push({label:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 England finish",state:"pending",text:p.englandStage}); pending++; }
+  else { total+=engS*20; breakdown.push({label:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 England finish",state:engS?"hit":"miss",text:p.englandStage}); }
+
+  const gbS = nameMatches(p.goldenBoot, ACTUAL.goldenBoot);
+  if(gbS===null){ breakdown.push({label:"Golden Boot",state:"pending",text:p.goldenBoot}); pending++; }
+  else { total+=gbS*40; breakdown.push({label:"Golden Boot",state:gbS?"hit":"miss",text:p.goldenBoot}); }
+
+  if(ACTUAL.highestScoringGame===null){ breakdown.push({label:"Highest scoring game",state:"pending",text:`${p.highestScoringGame} goals`}); pending++; }
+  else { const hit=p.highestScoringGame===ACTUAL.highestScoringGame; total+=hit?20:0; breakdown.push({label:"Highest scoring game",state:hit?"hit":"miss",text:`${p.highestScoringGame} goals`}); }
+
+  if(goalsWinnerMask===null){ breakdown.push({label:"Total goals",state:"pending",text:`${p.totalGoals} guessed`}); pending++; }
+  else { const win=goalsWinnerMask[idx]; total+=win?20:0; breakdown.push({label:"Total goals",state:win?"hit":"miss",text:`${p.totalGoals} guessed (actual: ${ACTUAL.totalGoals})`}); }
+
+  return { total, pending, breakdown, maxPossible: 10*4+20*2+40+20+20+20+20+40+20+20 };
+}
+
+/* ════════════════════════════════════════════════════════════════
+   RENDER
+   ════════════════════════════════════════════════════════════════ */
+const FLAGS = {
+  "spain":"🇪🇸","france":"🇫🇷","england":"🏴󠁧󠁢󠁥󠁮󠁧󠁿","portugal":"🇵🇹","brazil":"🇧🇷",
+  "argentina":"🇦🇷","germany":"🇩🇪","belgium":"🇧🇪","usa":"🇺🇸","scotland":"🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+  "netherlands":"🇳🇱","mexico":"🇲🇽","canada":"🇨🇦","morocco":"🇲🇦","japan":"🇯🇵",
+  "croatia":"🇭🇷","uruguay":"🇺🇾","colombia":"🇨🇴","ecuador":"🇪🇨","switzerland":"🇨🇭",
+  "italy":"🇮🇹","senegal":"🇸🇳","ghana":"🇬🇭","egypt":"🇪🇬","norway":"🇳🇴","sweden":"🇸🇪"
+};
+function flagFor(team){ return FLAGS[(team||"").toLowerCase()] ? FLAGS[(team||"").toLowerCase()]+" " : ""; }
+function withFlags(teamList){ return teamList.split(", ").map(t=>flagFor(t)+t).join(", "); }
+
+function badge(state){
+  if(state==='hit') return '<span class="badge hit">✓ HIT</span>';
+  if(state==='miss') return '<span class="badge miss">✕ MISS</span>';
+  return '<span class="badge pending">TBD</span>';
+}
+
+function render(ACTUAL, live){
+  const goalsWinnerMask = computeGoalsNearestWinner(ACTUAL);
+  const results = PLAYERS.map((p,i)=>({ player:p, ...scorePlayer(p, ACTUAL, goalsWinnerMask, i) }));
+  results.sort((a,b)=>b.total-a.total);
+  const maxTotal = Math.max(...results.map(r=>r.total), 1);
+
+  const board = document.getElementById('board'); board.innerHTML='';
+  results.forEach((r,i)=>{
+    const row=document.createElement('div');
+    row.className='board-row'+(i===0 && r.total>0 ? ' lead':'');
+    const rankClass=i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const digits=String(r.total).padStart(3,'0').split('').map(d=>`<div class="d">${d}</div>`).join('');
+    row.innerHTML=`
+      <div class="rank-badge ${rankClass}">${i+1}</div>
+      <div class="board-name"><div class="nm">${r.player.name}</div><div class="tag">${r.pending} categories still to be decided</div></div>
+      <div class="board-progress"><div style="width:${(r.total/maxTotal*100)||0}%"></div></div>
+      <div class="flap">${digits}<span class="pts">pts</span></div>`;
+    board.appendChild(row);
+  });
+
+  const cards=document.getElementById('cards'); cards.innerHTML='';
+  results.forEach(r=>{
+    const card=document.createElement('div'); card.className='card';
+    const rows=r.breakdown.map(b=>`<div class="pick-row"><div class="lbl">${b.label}</div><div class="val">${b.text}</div>${badge(b.state)}</div>`).join('');
+    card.innerHTML=`<div class="card-hd"><span class="nm">${r.player.name}</span><span class="sc">${r.total} / ${r.maxPossible} pts</span></div><div class="card-body">${rows}</div>`;
+    cards.appendChild(card);
+  });
+
+  const rulesEl=document.getElementById('rules'); rulesEl.innerHTML='';
+  RULES.forEach(([label,note,pts,suffix])=>{
+    const row=document.createElement('div'); row.className='rule-row';
+    row.innerHTML=`<div>${label}<span class="note">${note}</span></div><div class="pts">${pts}${suffix?` <span style="opacity:.6">${suffix}</span>`:''}</div>`;
+    rulesEl.appendChild(row);
+  });
+
+  // live stat cards
+  const statRow = document.getElementById('stat-row'); statRow.innerHTML='';
+  if(live){
+    const stats = [
+      ["Goals so far", live.totalGoalsSoFar, "across every match played"],
+      ["Current top scorer", live.topScorer ? `${live.topScorer} (${live.topScorerGoals})` : "—", "provisional, until the Final"],
+      ["Highest scoring game so far", live.highestSoFar, live.highestSoFarFixture||""]
+    ];
+    stats.forEach(([lbl,val,sub])=>{
+      const c=document.createElement('div'); c.className='stat-card';
+      c.innerHTML=`<div class="lbl">${lbl}</div><div class="val">${val}</div><div class="sub">${sub}</div>`;
+      statRow.appendChild(c);
+    });
+  }
+
+  const pulseEl=document.getElementById('pulse'); pulseEl.innerHTML='';
+  (live ? live.pulse : []).forEach(t=>{
+    const c=document.createElement('div'); c.className='pulse-card';
+    c.innerHTML=`<div class="team"><span>${flagFor(t.team)}${t.team}</span> <span class="grp">GRP ${t.group}</span></div><div class="rec">${t.rec}</div><div class="standing">${t.pos} · ${t.pts} pts</div>`;
+    pulseEl.appendChild(c);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════════════════════════════ */
+(async function init(){
+  const statusText = document.getElementById('status-text');
+  const statusDot = document.querySelector('.status-dot');
+  const matches = await fetchTournament();
+
+  let ACTUAL_AUTO = { semifinalists:[], finalists:[], winner:null, finalScore:null, usaStage:null, scotlandStage:null, englandStage:null, goldenBoot:null, highestScoringGame:null, totalGoals:null };
+  let live = null;
+
+  if(matches){
+    live = computeLive(matches);
+    ACTUAL_AUTO.semifinalists = live.semifinalists;
+    ACTUAL_AUTO.finalists = live.finalists;
+    ACTUAL_AUTO.winner = live.winner;
+    ACTUAL_AUTO.usaStage = live.usaStage;
+    ACTUAL_AUTO.scotlandStage = live.scotlandStage;
+    ACTUAL_AUTO.englandStage = live.englandStage;
+    // golden boot / total goals / highest game / final score only count once the tournament is fully complete
+    if(live.tournamentComplete){
+      ACTUAL_AUTO.goldenBoot = live.topScorer;
+      ACTUAL_AUTO.totalGoals = live.totalGoalsSoFar;
+      ACTUAL_AUTO.highestScoringGame = live.highestSoFar;
+      ACTUAL_AUTO.finalScore = live.finalScore;
+    }
+    statusDot.className = 'status-dot live';
+    statusText.textContent = `Live · pulled from the real tournament just now (${matches.filter(m=>m.score).length} matches played so far)`;
+  } else {
+    statusDot.className = 'status-dot down';
+    statusText.textContent = 'Could not reach live results — showing manual data only';
+  }
+
+  const ACTUAL = {};
+  Object.keys(ACTUAL_AUTO).forEach(k=>{
+    const manual = ACTUAL_MANUAL[k];
+    ACTUAL[k] = (manual!==null && manual!==undefined) ? manual : ACTUAL_AUTO[k];
+  });
+
+  render(ACTUAL, live);
+
+  document.getElementById('footer-note').innerHTML =
+    `Live data: <b>openfootball/worldcup.json</b> (free, public domain, updated daily) · Refreshes every time this page loads<br>$100 stake each · $400 to the winner · Built for the four of you`;
+})();
+</script>
+
+</body>
+</html>
